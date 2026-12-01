@@ -19,12 +19,27 @@ if [ -n "$(git status --porcelain)" ]; then
   exit 1
 fi
 
+# smart_mv <source> <destination>
+# Uses `git mv` when Git tracks the source under that exact name, otherwise a plain `mv`
+# (happens on Windows when a folder's upper/lower case changed, or a file is untracked/ignored).
+# `git add -A` at the end records plain moves too.
+smart_mv() {
+  if git ls-files --error-unmatch -- "$1" >/dev/null 2>&1; then
+    git mv "$1" "$2"
+  else
+    if [ -d "$2" ] && [ -e "$2/$(basename "$1")" ]; then
+      echo "  !! $2/$(basename "$1") already exists, left $1 where it is"; return
+    fi
+    mv "$1" "$2"
+  fi
+}
+
 # mv_file <source> <destination-folder>
 mv_file() {
   local src="$1" dest="$2"
   if [ ! -e "$src" ]; then echo "  skip (not found): $src"; return; fi
   mkdir -p "$dest"
-  git mv "$src" "$dest/"
+  smart_mv "$src" "$dest/"
   echo "  $src -> $dest/"
 }
 
@@ -35,7 +50,7 @@ mv_all() {
   mkdir -p "$dest"
   for f in "$src"/*; do
     [ -e "$f" ] || continue
-    git mv "$f" "$dest/"
+    smart_mv "$f" "$dest/"
     echo "  $f -> $dest/"
   done
 }
@@ -45,7 +60,7 @@ rename_java() {
   local old="$1" new="$2"
   [ -e "$old" ] || { echo "  skip (not found): $old"; return; }
   mkdir -p "$(dirname "$new")"
-  git mv "$old" "$new"
+  smart_mv "$old" "$new"
   local oldname newname
   oldname="$(basename "$old" .java)"
   newname="$(basename "$new" .java)"
@@ -60,7 +75,7 @@ rename_java() {
 rename_dir() {
   [ -e "$1" ] || { echo "  skip (not found): $1"; return; }
   mkdir -p "$(dirname "$2")"
-  git mv "$1" "$2"
+  smart_mv "$1" "$2"
   echo "  $1 -> $2"
 }
 
