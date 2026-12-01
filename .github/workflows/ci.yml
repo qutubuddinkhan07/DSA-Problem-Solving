@@ -28,7 +28,7 @@ jobs:
         uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-versino: '17'    # keep in sync with <maven.compieler.release> in pom.xml
+          java-version: '17'    # keep in sync with <maven.compieler.release> in pom.xml
           cache: maven          # reuses downloaded JUnit/plugins between runs
 
       - name: Compile and run tests
