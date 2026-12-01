@@ -77,20 +77,17 @@ DSA-Problem-Solving/
 │   │   │   └── math/
 │   │   ├── strivers/
 │   │   │   ├── arrays/  hashing/  strings/  recursion/  sorting/  math/
-│   │   └── gfg/
-│   │       ├── arrays/  recursion/  sorting/  bitmanipulation/
+│   │   ├── gfg/
+│   │   │   ├── arrays/  recursion/  sorting/  bitmanipulation/
+│   │   └── codeforces/             ← grouped by rating
+│   │       ├── r800/  r900/  r1000/  div2/
 │   │
 │   └── test/java/                  ← tests, same folders as main
 │       └── leetcode/arrays/PascalTriangleTest.java
 │
-├── notes/                          ← longer explanations, dry-run images
-│   └── leetcode/
-│
-├── CodeForces/                     ← stdin/stdout solutions, grouped by rating
-│   ├── 800/
-│   │   └── 1374A_Required_Remainder/
-│   ├── 900/
-│   └── 1000/
+├── notes/                          ← longer explanations, dry-run images, problem statements
+│   ├── leetcode/
+│   └── codeforces/
 │
 └── README.md
 ```
@@ -106,7 +103,8 @@ DSA-Problem-Solving/
 6. **One class per problem, one method per approach** (`bruteForce`, `better`, `optimal`). No `main` method; the test
    class runs everything.
 7. **Helper classes need unique names** inside a package (e.g. `ListNode` once per package, not a `Node` in every file).
-8. **Codeforces** stays outside Maven: `Rating/ProblemID_Problem_Name/` with the solution and an optional `problem.md`.
+8. **Codeforces** is grouped by rating (`codeforces/r800/`), named by the problem title (`RequiredRemainder.java`), with
+   the problem ID in `@problem CF 1374A - ...`. Problem statements go in `notes/codeforces/`.
 
 ### Running
 
@@ -270,6 +268,137 @@ class PascalTriangleTest {
 For arrays, compare with `assertArrayEquals(expected, actual, name)`.
 If a method **changes the input array**, pass a copy to each approach: `fn.apply(nums.clone())`.
 
+### Codeforces template
+
+Same idea as LeetCode, kept simple:
+
+* `main()` reads the input with `FastReader` and prints the answers.
+* `solve()` gets the **already-parsed values** as parameters and returns the answer. It never reads input itself.
+
+Because `solve()` takes plain values, the test calls it directly with each sample from the problem page.
+
+```java
+package codeforces.r800;   // delete this line before submitting
+
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.PrintWriter;
+import java.util.StringTokenizer;
+
+/*
+ * @problem     CF 1374A - Required Remainder
+ * @link        https://codeforces.com/contest/1374/problem/A
+ * @platform    codeforces
+ * @rating      800
+ * @topic       math
+ * @pattern     math
+ * @solved      alone
+ * @date        2026-12-01
+ * @revisit     no
+ * @learned
+ *   - n - n % x is the last multiple of x that is <= n
+ */
+public class RequiredRemainder {
+
+    public static void main(String[] args) throws IOException {
+        FastReader in = new FastReader(System.in);
+        PrintWriter out = new PrintWriter(System.out);
+
+        int t = in.nextInt();
+        while (t-- > 0) {
+            long x = in.nextLong();
+            long y = in.nextLong();
+            long n = in.nextLong();
+            out.println(solve(x, y, n));
+        }
+        out.flush();
+    }
+
+    /*
+     * Idea:   Go down to the last multiple of x (n - n % x) and add y.
+     *         If that goes past n, step back one x.
+     * Time:   O(1) per test case
+     * Space:  O(1)
+     */
+    static long solve(long x, long y, long n) {
+        long k = n - n % x + y;
+        return k <= n ? k : k - x;
+    }
+
+    // Fast input: Scanner is too slow for large Codeforces inputs
+    static class FastReader {
+        private final BufferedReader br;
+        private StringTokenizer st;
+
+        FastReader(InputStream in) {
+            br = new BufferedReader(new InputStreamReader(in));
+        }
+
+        String next() throws IOException {
+            while (st == null || !st.hasMoreTokens()) {
+                st = new StringTokenizer(br.readLine());
+            }
+            return st.nextToken();
+        }
+
+        int nextInt() throws IOException {
+            return Integer.parseInt(next());
+        }
+
+        long nextLong() throws IOException {
+            return Long.parseLong(next());
+        }
+    }
+}
+```
+
+```java
+package codeforces.r800;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import org.junit.jupiter.api.Test;
+
+/*
+ * @problem     CF 1374A - Required Remainder
+ * @solution    codeforces.r800.RequiredRemainder
+ * @cases       sample test, k exactly n, overshoot
+ */
+class RequiredRemainderTest {
+
+    @Test
+    void sampleTest() {
+        // each line of the sample input -> its expected output
+        assertEquals(12339, RequiredRemainder.solve(7, 5, 12345));
+        assertEquals(0, RequiredRemainder.solve(5, 0, 4));
+        assertEquals(15, RequiredRemainder.solve(10, 5, 15));
+        assertEquals(54306, RequiredRemainder.solve(17, 8, 54321));
+        assertEquals(999999995, RequiredRemainder.solve(499999993, 9, 1000000000));
+        assertEquals(185, RequiredRemainder.solve(10, 5, 187));
+        assertEquals(999999998, RequiredRemainder.solve(2, 0, 999999999));
+    }
+
+    @Test
+    void answerIsExactlyN() {
+        assertEquals(15, RequiredRemainder.solve(10, 5, 15));
+    }
+
+    @Test
+    void firstGuessGoesPastN() {
+        // 18 - 18 % 10 + 9 = 19 > 18, so step back to 9
+        assertEquals(9, RequiredRemainder.solve(10, 9, 18));
+    }
+}
+```
+
+**Submitting:** copy the file, **delete the `package` line**, and submit. Codeforces accepts any class name.
+
+**`FastReader`** reads one line at a time and splits it into tokens only when needed, so `nextInt()` / `nextLong()` work
+whether the numbers are on one line or spread over several. It is much faster than `Scanner` on large inputs. Copy the
+class into every new Codeforces solution, and add `nextDouble()` or `nextLine()` if a problem needs them.
+
 The goal isn't just to have the code. **The goal is to be able to understand it again when I come back months later.**
 
 ---
@@ -284,6 +413,7 @@ names only, `-n` = line numbers.
 ```bash
 grep -rni "@problem.*pascal" src/            # by name (finds solution AND test)
 grep -rn  "@problem *LC 118\b" src/          # by LeetCode number
+grep -rn  "@problem *CF 1374A" src/           # by Codeforces ID
 find src -iname "*pascal*"                   # by file name
 ```
 
@@ -303,6 +433,7 @@ grep -rli "@pattern.*dp" src/main
 grep -rli "@revisit *yes" src/main             # problems to solve again
 grep -rli "@solved *editorial" src/main        # needed the editorial
 grep -rli "@difficulty *hard" src/main         # all hard problems
+grep -rl  "@rating *900" src/main              # Codeforces problems of one rating
 grep -rn  "@date *2026-11" src/main            # solved in November 2026
 ```
 
