@@ -1,5 +1,7 @@
 # DSA Problem Solving
 
+[![CI](https://github.com/YOUR-USERNAME/YOUR-REPO/actions/workflows/ci.yml/badge.svg)](https://github.com/YOUR-USERNAME/YOUR-REPO/actions/workflows/ci.yml)
+
 A collection of my Data Structures & Algorithms practice in **Java**.
 
 I created this repository to keep track of the problems I solve, revisit problems I've struggled with, and gradually
@@ -471,6 +473,39 @@ dsa() { grep -rni --include=*.java "@problem.*$*" src/; }
 ```
 
 Now `dsa pascal` or `dsa LC 118` finds the problem from the repo root.
+
+---
+
+## ⚙️ CI: Tests Must Pass Before Merging
+
+Every push and pull request runs [`.github/workflows/ci.yml`](.github/workflows/ci.yml) on GitHub Actions, which
+compiles everything and runs all tests (`mvn test`).
+`main` is protected, so a pull request **can't be merged unless every test passes**.
+
+### My workflow for each problem
+
+```bash
+git switch main && git pull                        # start from the latest main
+git switch -c lc/0118-pascal-triangle              # one branch per problem (cf/1374a-..., gfg/..., str/...)
+
+# ...write the solution + test, run them in IntelliJ...
+
+git add -A
+git commit -m "Add LC 118 Pascal's Triangle with tests"
+git push -u origin lc/0118-pascal-triangle         # then open the Pull Request on GitHub
+```
+
+On the pull request page GitHub shows **Build and test** running:
+
+* ✅ green → click **Merge pull request**, then **Delete branch**
+* ❌ red → open **Details** to see which test failed, fix it, commit and push again on the same branch; the check re-runs
+
+After merging:
+
+```bash
+git switch main && git pull
+git branch -d lc/0118-pascal-triangle             # delete the local branch
+```
 
 ---
 
