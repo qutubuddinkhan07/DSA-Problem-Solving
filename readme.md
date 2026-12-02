@@ -214,7 +214,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import java.util.List;
 import java.util.Map;
 import java.util.function.IntFunction;
-
 import org.junit.jupiter.api.Test;
 
 /*
@@ -564,6 +563,21 @@ dsa-done() { local b; b="$(git branch --show-current)"; git switch main && git p
 # dsa pascal         -> search problems by name (run from the repo root)
 dsa() { grep -rni --include=*.java "@problem.*$*" src/; }
 ```
+
+**How `dsa-start` names the branch**
+
+The word after `dsa-start` becomes part of the branch name. **Always type a topic** so you can tell sessions apart:
+
+| You type               | Branch created                    |
+|------------------------|-----------------------------------|
+| `dsa-start arrays`     | `practice/2026-12-02-arrays`      |
+| `dsa-start cf`         | `practice/2026-12-02-cf`          |
+| `dsa-start` (no topic) | `practice/2026-12-02` (date only) |
+
+**Second session on the same day?** Use a different topic or add a number (`dsa-start arrays-2`), so it doesn't reuse
+the morning's branch name.
+If the name already exists on your computer, `dsa-start` stops with `fatal: a branch named ... already exists`. Nothing
+breaks: you stay on `main`; run it again with another topic.
 
 **3. Load them into the current window:**
 
