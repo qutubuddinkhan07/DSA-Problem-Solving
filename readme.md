@@ -1,6 +1,6 @@
 # DSA Problem Solving
 
-[![CI](https://github.com/qutubuddinkhan07/DSA-Problem-Solving/actions/workflows/ci.yml/badge.svg)](https://github.com/qutubuddinkhan07/DSA-Problem-Solving/actions/workflows/ci.yml)
+[![CI](https://github.com/YOUR-USERNAME/YOUR-REPO/actions/workflows/ci.yml/badge.svg)](https://github.com/YOUR-USERNAME/YOUR-REPO/actions/workflows/ci.yml)
 
 A collection of my Data Structures & Algorithms practice in **Java**.
 
@@ -466,11 +466,7 @@ grep -rL "@problem" src/main --include=*.java
 
 ### Optional: a one-word shortcut
 
-Add this to `~/.bashrc` (or `~/.zshrc` on macOS), then run `source ~/.bashrc`:
-
-```bash
-dsa() { grep -rni --include=*.java "@problem.*$*" src/; }
-```
+The `dsa` search shortcut is set up together with the others, in **Shortcuts: one-time setup** (CI section).
 
 Now `dsa pascal` or `dsa LC 118` finds the problem from the repo root.
 
@@ -482,30 +478,126 @@ Every push and pull request runs [`.github/workflows/ci.yml`](.github/workflows/
 compiles everything and runs all tests (`mvn test`).
 `main` is protected, so a pull request **can't be merged unless every test passes**.
 
-### My workflow for each problem
+### My workflow: one branch per study session
+
+One branch per **session**, one commit per **problem**, one pull request per **session**.
+The branch always starts from an up-to-date `main` and is deleted after merging, so it never goes stale.
+
+**1. Start a session**
 
 ```bash
-git switch main && git pull                        # start from the latest main
-git switch -c lc/0118-pascal-triangle              # one branch per problem (cf/1374a-..., gfg/..., str/...)
+git switch main
+git pull                                   # get the latest main from GitHub
+git switch -c practice/2026-12-02-arrays   # practice/<date>-<topic or platform>
+```
 
-# ...write the solution + test, run them in IntelliJ...
+**2. After each problem, commit it** (solution + test together)
 
+```bash
 git add -A
-git commit -m "Add LC 118 Pascal's Triangle with tests"
-git push -u origin lc/0118-pascal-triangle         # then open the Pull Request on GitHub
+git commit -m "Add LC 119 Pascal's Triangle II with tests"
 ```
 
-On the pull request page GitHub shows **Build and test** running:
+Commit message formats:
 
-* ✅ green → click **Merge pull request**, then **Delete branch**
-* ❌ red → open **Details** to see which test failed, fix it, commit and push again on the same branch; the check re-runs
+| Change                     | Message                                            |
+|----------------------------|----------------------------------------------------|
+| New problem                | `Add LC 119 Pascal's Triangle II with tests`       |
+| Codeforces / GFG / Striver | `Add CF 1374A Required Remainder with tests`       |
+| New approach to an old one | `Add optimal approach to LC 118 Pascal's Triangle` |
+| Bug fix                    | `Fix nCr divisor in LC 119 Pascal's Triangle II`   |
+| More tests                 | `Add edge-case tests for LC 1 Two Sum`             |
+| Notes / README             | `Update notes for LC 78 Subsets`                   |
 
-After merging:
+**3. End of session: push and open one pull request**
 
 ```bash
-git switch main && git pull
-git branch -d lc/0118-pascal-triangle             # delete the local branch
+git push -u origin practice/2026-12-02-arrays
 ```
+
+On GitHub, click **Compare & pull request**. Title: `Practice 2026-12-02: arrays (3 problems)`. The description is
+pre-filled from `.github/pull_request_template.md`: fill one table row per problem.
+Wait for ✅ **Build and test**, then **Merge pull request** (use *Create a merge commit* so each problem keeps its own
+commit) and **Delete branch**.
+
+**4. Clean up**
+
+```bash
+git switch main
+git pull
+git branch -d practice/2026-12-02-arrays
+```
+
+**Didn't finish in one session?** Push the branch anyway (`git push`), and next time continue on it:
+
+```bash
+git switch practice/2026-12-02-arrays
+git pull origin main                       # bring in anything merged into main since
+```
+
+### Shortcuts: one-time setup
+
+These save typing for the routine above. Set them up once per computer.
+
+**1. Open the Bash config file** (in Git Bash):
+
+```bash
+notepad ~/.bashrc
+```
+
+If Notepad asks to create the file, click **Yes**.
+
+**2. Paste these lines at the end, then save and close Notepad:**
+
+```bash
+# ---- DSA repo shortcuts ----
+# dsa-start arrays   -> updates main, creates practice/<today>-arrays
+dsa-start() { git switch main && git pull && git switch -c "practice/$(date +%F)${1:+-$1}"; }
+
+# dsa-push           -> end of session: pushes the current branch (then open the PR on GitHub)
+dsa-push() { git push -u origin HEAD; }
+
+# dsa-done           -> after merging on GitHub: updates main, deletes the session branch
+#                       locally, and forgets branches already deleted on GitHub
+dsa-done() { local b; b="$(git branch --show-current)"; git switch main && git pull --prune && git branch -d "$b"; }
+
+# dsa pascal         -> search problems by name (run from the repo root)
+dsa() { grep -rni --include=*.java "@problem.*$*" src/; }
+```
+
+**3. Load them into the current window:**
+
+```bash
+source ~/.bashrc
+```
+
+New Git Bash windows load them automatically from now on.
+
+**4. Check they work:**
+
+```bash
+type dsa-start          # should print the function, not "not found"
+```
+
+**If a new Git Bash window says `dsa-start: command not found`**, Git Bash isn't reading `~/.bashrc` on startup. Fix it
+once with:
+
+```bash
+echo 'source ~/.bashrc' >> ~/.bash_profile
+```
+
+**Safety notes**
+
+* Run them from the repo folder (`cd "/d/DSA Problem Solving"`).
+* Commit or stash your work before `dsa-start`: it switches to `main`, and Git refuses to switch if uncommitted changes
+  would be overwritten.
+* Only run `dsa-done` **after** the pull request is merged. If it says `the branch ... is not fully merged`, check on
+  GitHub that the PR was merged. If it was merged with *Squash and merge*, delete the branch with
+  `git branch -D <branch-name>`.
+* To change or remove a shortcut later, edit `~/.bashrc` again and run `source ~/.bashrc`.
+
+**Tip:** on GitHub, go to **Settings → General → Pull Requests** and tick **Automatically delete head branches**, so the
+branch on GitHub is deleted as soon as you merge.
 
 ---
 
