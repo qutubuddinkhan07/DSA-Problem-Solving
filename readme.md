@@ -214,6 +214,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import java.util.List;
 import java.util.Map;
 import java.util.function.IntFunction;
+
 import org.junit.jupiter.api.Test;
 
 /*
@@ -399,6 +400,39 @@ class RequiredRemainderTest {
 **`FastReader`** reads one line at a time and splits it into tokens only when needed, so `nextInt()` / `nextLong()` work
 whether the numbers are on one line or spread over several. It is much faster than `Scanner` on large inputs. Copy the
 class into every new Codeforces solution, and add `nextDouble()` or `nextLine()` if a problem needs them.
+
+### Benchmarking approaches (time, memory, estimated Big-O)
+
+`src/test/java/benchmark/Benchmark.java` compares any approaches at growing input sizes.
+Create `<Problem>Benchmark.java` next to the test, then run it with the green ▶ next to `main()`.
+It is **not** run by `mvn test` or CI, because timing on shared machines is unreliable.
+
+```java
+public static void main(String[] args) {
+    RotateImage sol = new RotateImage();
+
+    Benchmark.of("LC 48 - Rotate Image", n -> Benchmark.randomMatrix(n))  // builds a fresh input of size n
+            .sizes(250, 500, 1000, 2000)                                 // double each time
+            .approachVoid("bruteForce", sol::bruteForce)                 // void methods
+            .approachVoid("optimal", sol::optimal)
+            .run();
+}
+```
+
+| Method returns          | Use                       | Example                                              |
+|-------------------------|---------------------------|------------------------------------------------------|
+| a value                 | `.approach(name, fn)`     | `.approach("hashMap", nums -> sol.twoSum(nums, -1))` |
+| nothing (changes input) | `.approachVoid(name, fn)` | `.approachVoid("optimal", sol::optimal)`             |
+
+Input helpers: `randomArray(n)`, `randomArray(n, min, max)`, `sortedArray(n)`, `randomMatrix(n)`, `randomString(n)`, or
+`n -> n` when the input is just a number.
+Options: `.warmup(3)`, `.runs(5)`, `.timeLimitMs(2000)`.
+
+Reading the result: `time x` / `memory x` show how many times bigger each size is than the previous one. When n
+doubles, ~2x means O (n), ~4x means O (n²), ~8x means O (n³).
+Memory counts **everything the method creates, including the returned result**, so it can be higher than LeetCode's
+"extra space".
+The estimate cannot separate O (n) from O (n log n), and O (log n) usually shows as "too fast to estimate".
 
 The goal isn't just to have the code. **The goal is to be able to understand it again when I come back months later.**
 
