@@ -1,6 +1,6 @@
 # DSA Problem Solving
 
-[![CI](https://github.com/YOUR-USERNAME/YOUR-REPO/actions/workflows/ci.yml/badge.svg)](https://github.com/YOUR-USERNAME/YOUR-REPO/actions/workflows/ci.yml)
+[![CI](https://github.com/qutubuddinkhan07/DSA-Problem-Solving/actions/workflows/ci.yml/badge.svg)](https://github.com/qutubuddinkhan07/DSA-Problem-Solving/actions/workflows/ci.yml)
 
 A collection of my Data Structures & Algorithms practice in **Java**.
 
